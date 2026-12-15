@@ -9,6 +9,7 @@ Banner de cookies de enricgomez Studio para WordPress, con Google Consent Mode v
 - **Un solo aviso de cookies:** detecta otros plugins o banners de cookies y etiquetas de Analytics de más (Ajustes → EG Cookies y clave `conflicts` de `POST /cookies`).
 - **Botón flotante** (izquierda por defecto) para cambiar la elección en cualquier momento, también en móvil. Cualquier enlace a `#cookies` (o `#galetes`) también abre el panel.
 - **Retirar el consentimiento** borra las cookies de esa categoría (`_ga*`, `_gcl_*`, `_fbp`...) y recarga la página.
+- **Meta Pixel de Facebook for WooCommerce** retenido hasta aceptar las de marketing (cookie `wc_facebook_signals_state` del propio plugin).
 - **Scripts bloqueados hasta aceptar**: `<script type="text/plain" data-eg-category="analytics">` (o `marketing`) se ejecuta solo al aceptar esa categoría.
 - **Tabla de cookies** de cada web (`[eg_cookies_tabla]`, y `[eg_cookies_boton]` para el botón de cambiar la elección). Se añade sola al final de la página de la política de cookies configurada.
 - **Registro de consentimientos** (tabla `wp_eg_cookies_log`): identificador anónimo, decisión por categoría, revisión del aviso, idioma, página, IP anonimizada y navegador. Se ve y se exporta en CSV en Ajustes → EG Cookies; se borra lo que tenga más de 3 años.

@@ -2,6 +2,10 @@
 
 De lo más nuevo a lo más antiguo. Cada entrada indica la versión, la fecha (UTC), el PR, qué cambia y a qué webs afecta.
 
+## 1.0.12 · 15/12/2026 · (Claude, a petición de Enric)
+
+- Meta Pixel de «Facebook for WooCommerce» (3.6 o superior): ya no manda nada hasta que se aceptan las de marketing. EG Cookies pone la cookie del propio plugin `wc_facebook_signals_state` en «held» (Pixel con `consent revoke`, sin `init` ni `PageView`, y API de conversiones retenida) y la pasa a «active» al aceptar, llamando a `FacebookSignals.release()`; si el servidor no puede mandar lo retenido (plugin sin conexión con Meta), se activa el Pixel del navegador. Al retirar el consentimiento, `hold()`. Para uniformes-sediferent.com; vale para cualquier web con ese plugin. Las webs sin él no cambian.
+
 ## 1.0.11 · 28/11/2026 · (Claude, a petición de Enric)
 
 - `policy_page` (ID de página): la política de cookies se toma de esa página y, con WPML, de su traducción en cada idioma, sin tener que poner una URL por idioma. Las URL de `policy` por idioma siguen mandando si están. Para el despliegue en todas las webs del servidor.

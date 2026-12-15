@@ -220,3 +220,40 @@ add_action( 'wp_footer', function () {
 		. "document.addEventListener('eg_cookies',function(e){if(e.detail&&e.detail.analytics)on();});"
 		. "window.addEventListener('load',function(){if(ok())on();});})();</script>\n";
 }, 100 );
+
+/**
+ * Meta Pixel de «Facebook for WooCommerce» (3.6 o superior): no manda nada hasta que se aceptan las de marketing.
+ * El plugin retiene el Pixel y la API de conversiones mientras su cookie `wc_facebook_signals_state` vale «held»
+ * (fbq('consent','revoke'), eventos en cola). EG Cookies fija esa cookie según `eg_consent`: en el servidor para la
+ * petición en curso y en el navegador antes del script del Pixel (vale para la caché de página). Al aceptar se
+ * llama a FacebookSignals.release(), que da el consentimiento y manda lo retenido (si el servidor no puede mandarlo,
+ * p. ej. sin conexión con Meta, se activa solo el Pixel del navegador); al retirarlo, hold().
+ */
+function eg_cookies_marketing_ok() {
+	$v = isset( $_COOKIE['eg_consent'] ) ? sanitize_text_field( wp_unslash( $_COOKIE['eg_consent'] ) ) : '';
+	if ( 'granted' === $v ) {
+		return eg_cookies_revision() <= 1;
+	}
+	return (bool) preg_match( '/^a[01]m1r(\d+)/', $v, $x ) && (int) $x[1] >= eg_cookies_revision();
+}
+
+function eg_cookies_meta_signals() {
+	return function_exists( 'facebook_for_woocommerce' ) && class_exists( 'WooCommerce\\Facebook\\Signals' ) && eg_cookies_enabled();
+}
+
+add_action( 'init', function () {
+	if ( eg_cookies_meta_signals() ) {
+		$_COOKIE['wc_facebook_signals_state'] = eg_cookies_marketing_ok() ? 'active' : 'held';
+	}
+}, 0 );
+
+add_action( 'wp_head', function () {
+	if ( ! eg_cookies_meta_signals() || ! eg_cookies_should_print() ) {
+		return;
+	}
+	$rev = eg_cookies_revision();
+	echo "<script data-cfasync=\"false\" nowprocket>(function(){function st(v){document.cookie='wc_facebook_signals_state='+v+'; Max-Age=31536000; path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}"
+		. "var m=document.cookie.match(/(?:^|; )eg_consent=([^;]+)/),v=m?m[1]:'',x=v.match(/^a[01]m1r(\\d+)/),ok=" . ( $rev <= 1 ? "v==='granted'||" : '' ) . '!!(x&&+x[1]>=' . (int) $rev . ');'
+		. "st(ok?'active':'held');"
+		. "document.addEventListener('eg_cookies',function(e){var s=window.FacebookSignals;if(e.detail&&e.detail.marketing){st('active');if(s&&s.release){try{var p=s.release();if(p&&p.catch){p.catch(function(){if(s._held&&s._handleReleaseResponse&&/(?:^|; )wc_facebook_signals_state=active/.test(document.cookie)){s._handleReleaseResponse({},{});}});}}catch(r){}}}else{st('held');if(s&&s.hold){s.hold();}}});})();</script>\n";
+}, 0 );
